@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Placement Test</title>
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --container-bg: #ffffff;
+            --primary-blue: #00d2ff;
+            --primary-blue-dark: #0088aa;
+            --correct-color: #28a745;
+            --incorrect-color: #dc3545;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --container-bg: #1e1e1e;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 { text-align: center; }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="text"], input[type="date"], select, textarea {
+            border: 2px solid var(--primary-blue);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 16px;
+            background: transparent;
+            color: var(--text-color);
+            outline: none;
+            transition: box-shadow 0.2s, background-color 0.2s;
+        }
+
+        /* Styling dropdown options for visibility in dark/light mode */
+        select option {
+            background-color: var(--container-bg);
+            color: var(--text-color);
+        }
+
+        input[type="date"] {
+            cursor: pointer;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            background-color: var(--primary-blue);
+            padding: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        input:focus, select:focus {
+            box-shadow: 0 0 8px var(--primary-blue);
+        }
+
+        /* Highlight classes for selected dropdowns */
+        select.has-value {
+            background-color: rgba(0, 210, 255, 0.15);
+        }
+
+        button {
+            background-color: var(--primary-blue);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:hover { background-color: var(--primary-blue-dark); color: #fff; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #ddd;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-blue);
+            width: 20%;
+            transition: width 0.4s ease;
+        }
+
+        .activity-section { display: none; }
+        .activity-section.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            background-color: rgba(0, 210, 255, 0.05);
+        }
+
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 10px;
+            border: 2px solid var(--primary-blue);
+            border-radius: 6px;
+            transition: background 0.2s, box-shadow 0.2s;
+            color: var(--text-color);
+        }
+
+        .options input[type="radio"] { margin-right: 10px; }
+        
+        /* Highlight styling for selected radio button labels based on image reference */
+        .options label:has(input[type="radio"]:checked),
+        .options label.selected-label {
+            background-color: rgba(0, 210, 255, 0.15);
+            box-shadow: inset 0 0 5px rgba(0, 210, 255, 0.3);
+        }
+        
+        .feedback {
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .correct { border-color: var(--correct-color) !important; background-color: rgba(40, 167, 69, 0.1) !important; }
+        .incorrect { border-color: var(--incorrect-color) !important; background-color: rgba(220, 53, 69, 0.1) !important; }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto 20px;
+        }
+        
+        .reading-text-container {
+            background: rgba(0,0,0,0.05);
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 20px;
+        }
+        
+        body.dark-mode .reading-text-container {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .results-section { display: none; }
+        .chart-container { max-width: 600px; margin: 0 auto 30px; }
+
+        .recommendation-list {
+            text-align: left;
+            background: rgba(0, 210, 255, 0.1);
+            padding: 20px 40px;
+            border-radius: 8px;
+            border: 1px solid var(--primary-blue);
+        }
+
+        @media print {
+            body { background: white; color: black; }
+            button, .nav-buttons, .progress-container, .header-controls button { display: none !important; }
+            .container { box-shadow: none; border: none; }
+            .reading-text-container { background: transparent; border: 1px solid #ccc; }
+            
+            /* Forces this container to start on a new printed page */
+            .print-page-2 { 
+                break-before: page; 
+                page-break-before: always; 
+                margin-top: 0; 
+                padding-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mr. Rocha’s English Class: Placement Test</h1>
+    
+    <div class="header-controls">
+        <div class="input-group">
+            <input type="text" id="userName" placeholder="Enter your name" required>
+            <input type="date" id="testDate" required title="Select Date">
+        </div>
+        <button onclick="toggleDarkMode()">Toggle Dark Mode</button>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Activity 1 -->
+    <div class="activity-section active" id="act1">
+        <h2>Activity 1: Grammar and Vocabulary</h2>
+        <p>Which words complete the sentences correctly? Choose A, B, or C.</p>
+        <img src="image1.jpg" alt="English Class Context Image" onerror="this.style.display='none'">
+        <div id="act1-questions"></div>
+        <div class="nav-buttons">
+            <button disabled>Back</button>
+            <button onclick="checkActivity1()">Check Answers</button>
+            <button onclick="navigate(1)">Next Activity &raquo;</button>
+        </div>
+    </div>
+
+    <!-- Activity 2 -->
+    <div class="activity-section" id="act2">
+        <h2>Activity 2: Functional Language</h2>
+        <p>In a clothing store. Complete the conversation by selecting the correct phrase.</p>
+        <div id="act2-questions"></div>
+        <div class="nav-buttons">
+            <button onclick="navigate(-1)">&laquo; Back</button>
+            <button onclick="checkActivity2()">Check Answers</button>
+            <button onclick="navigate(1)">Next Activity &raquo;</button>
+        </div>
+    </div>
+
+    <!-- Activity 3 -->
+    <div class="activity-section" id="act3">
+        <h2>Activity 3: Reading</h2>
+        <div class="reading-text-container">
+            <p>Hello, I’m Kaali. I’m 18 and I live in France. This is my blog! I love traveling. So, this blog is about me and the places I go to. It’s about all the things I see and do, around the world.</p>
+            <p>Not everyone enjoys traveling, but I do. The first place I visited, when I was only two years old, was London. My parents wanted to visit my grandparents. We went there every year for a long time, so I saw a lot of the UK. It was good because I learned a lot of English.</p>
+            <p>I’ve been to many countries. My father used to be a journalist and went to different places, although he’s now working as a university professor. So far, I’ve been to 12 European countries, and two more in Africa.</p>
+            <p>If I had the chance to go anywhere, it would be Japan. My dad has been there, and he said it wasn’t like any other place he had been to. However, he also said that communication was sometimes a problem. If I went there, I would need to learn some phrases, which would be hard, because it’s so different from English or French.</p>
+            <p>One of the best experiences you can have while traveling is meeting the locals. That’s why it’s important to do more than just go sightseeing, or visiting restaurants. You understand much more from spending time with people than looking at an old building, or having a meal.</p>
+            <p>So, why am I doing this blog? It is said that travel broadens the mind, which I think means that traveling improves our understanding of the world. Although I won’t be able to bring my readers with me on my trips, I can describe what people are like around the world. I’m going to visit a lot of places over the next few years, and hopefully, will write a large number of articles. If you like the sound of this, please check my blog every week for something new!</p>
+        </div>
+        <p>Write a short answer to each question.</p>
+        <div id="act3-questions"></div>
+        <div class="nav-buttons">
+            <button onclick="navigate(-1)">&laquo; Back</button>
+            <button onclick="checkActivity3()">Check Answers</button>
+            <button onclick="navigate(1)">Next Activity &raquo;</button>
+        </div>
+    </div>
+
+    <!-- Activity 4 -->
+    <div class="activity-section" id="act4">
+        <h2>Activity 4: Dictation</h2>
+        <p>Click "Play", listen to the sentence, and type what you hear.</p>
+        <div id="act4-questions"></div>
+        <div class="nav-buttons">
+            <button onclick="navigate(-1)">&laquo; Back</button>
+            <button onclick="checkActivity4()">Check Answers</button>
+            <button onclick="navigate(1)">Next Activity &raquo;</button>
+        </div>
+    </div>
+
+    <!-- Activity 5 -->
+    <div class="activity-section" id="act5">
+        <h2>Activity 5: Listening</h2>
+        <p>Listen to the audio and answer the questions.</p>
+        <audio id="audio1" controls src="audio1.mp3" style="width: 100%; margin-bottom: 20px;"></audio>
+        
+        <h3>Part A: Yuri Gagarin</h3>
+        <div id="act5a-questions"></div>
+
+        <h3>Part B: Student Conversation</h3>
+        <div id="act5b-questions"></div>
+
+        <div class="nav-buttons">
+            <button onclick="navigate(-1)">&laquo; Back</button>
+            <button onclick="checkActivity5()">Check Answers</button>
+            <button onclick="submitTest()" style="background-color: #28a745; color: white;">Submit Final Test</button>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="results">
+        <h2>Test Results</h2>
+        <h3 id="studentDetails"></h3>
+        <h1 id="overallScore" style="color: var(--primary-blue); font-size: 3em; margin: 10px 0;"></h1>
+        <h2 id="cefrLevel"></h2>
+        
+        <div class="chart-container">
+            <canvas id="resultsChart"></canvas>
+        </div>
+
+        <!-- Wrap recommendations in a div to target for printing page break -->
+        <div class="print-page-2">
+            <h3>10 Specific Recommendations</h3>
+            <ol class="recommendation-list" id="recommendationsList"></ol>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="window.print()">Print Results</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Data Definitions ---
+    const act1Data = [
+        { q: "1 I like ice cream, but it ______________ my favorite food.", o: ["A aren't", "B isn't", "C am not"], a: 1, e: "'Ice cream' uses the singular verb form." },
+        { q: "2 My best ______________ name is Kate.", o: ["A friend's", "B friend", "C friends"], a: 0, e: "Use possessive 's for relationships." },
+        { q: "3 ______________ a nice café next to the park.", o: ["A There", "B There is", "C There are"], a: 1, e: "Singular existence uses 'There is'." },
+        { q: "4 There aren’t ______________ tall buildings in my town.", o: ["A any", "B some", "C a"], a: 0, e: "Use 'any' in negative plural sentences." },
+        { q: "5 My dad ______________ my music.", o: ["A doesn't like", "B don't like", "C isn't like"], a: 0, e: "Third person singular negative uses 'doesn't'." },
+        { q: "6 I don’t have ______________ to do my homework.", o: ["A times", "B a time", "C time"], a: 2, e: "Time is uncountable here." },
+        { q: "7 Maria ______________ play volleyball – she isn’t good at it.", o: ["A can", "B can't", "C no can"], a: 1, e: "Inability is expressed with 'can't'." },
+        { q: "8 My brother ______________ to music with his headphones.", o: ["A is listening", "B listening", "C is listen"], a: 0, e: "Present continuous uses 'is + verb-ing'." },
+        { q: "9 You ______________ forget to buy a birthday present for Paula today.", o: ["A must not", "B must", "C don't must"], a: 0, e: "Prohibition uses 'must not'." },
+        { q: "10 At Lucy’s party last night, ______________ 40 people.", o: ["A there are", "B there was", "C there were"], a: 2, e: "Plural past existence uses 'there were'." },
+        { q: "11 Mark ______________ a big burger for dinner yesterday.", o: ["A eat", "B ate", "C is eating"], a: 1, e: "Past simple of 'eat' is 'ate'." },
+        { q: "12 Trains are usually ______________ buses.", o: ["A expensiver than", "B expensive than", "C more expensive than"], a: 2, e: "Long adjectives use 'more + adjective + than'." },
+        { q: "13 I enjoy ______________ on my own.", o: ["A being", "B be", "C to be"], a: 0, e: "'Enjoy' is followed by the gerund (-ing)." },
+        { q: "14 I ______________ late for school.", o: ["A occasionally", "B occasionally am", "C am occasionally"], a: 2, e: "Adverbs of frequency go after the verb 'to be'." },
+        { q: "15 My father usually works in an office, but today, he ______________ at home.", o: ["A is working", "B works", "C is work"], a: 0, e: "Temporary situations use present continuous." },
+        { q: "16 There aren’t ______________ cookies in the kitchen.", o: ["A a", "B any", "C some"], a: 1, e: "Use 'any' for negative plurals." },
+        { q: "17 This pen isn’t yours, it’s ______________.", o: ["A my", "B mine", "C me"], a: 1, e: "Use the possessive pronoun 'mine'." },
+        { q: "18 We ______________ a very good movie last night.", o: ["A see", "B seeing", "C saw"], a: 2, e: "Past simple of 'see' is 'saw'." },
+        { q: "19 I ______________ wake up early on Saturday. There is no school.", o: ["A don't have to", "B must not", "C don't must"], a: 0, e: "Lack of obligation uses 'don't have to'." },
+        { q: "20 I didn’t see that movie. ______________ was it like?", o: ["A What", "B How", "C Who"], a: 0, e: "Asking for description uses 'What... like?'." },
+        { q: "21 Brazil is ______________ country in the world.", o: ["A the most", "B the most interesting", "C more interesting"], a: 1, e: "Superlative of long adjectives uses 'the most'." },
+        { q: "22 My parents and I ______________ take a vacation this year.", o: ["A are not going to", "B are not going", "C are not having to"], a: 0, e: "Future plans use 'going to'." },
+        { q: "23 If you don’t sleep, you ______________ tired tomorrow.", o: ["A are being", "B are", "C will be"], a: 2, e: "First conditional uses present simple + will." },
+        { q: "24 Have you ______________ to London?", o: ["A ever been", "B ever", "C been ever"], a: 0, e: "Present perfect experience uses 'ever been'." },
+        { q: "25 I haven’t done my homework ______________.", o: ["A already", "B just", "C yet"], a: 2, e: "Negative present perfect uses 'yet' at the end." },
+        { q: "26 I ______________ between 11 p.m. and 6 a.m. yesterday.", o: ["A was sleeping", "B am sleeping", "C sleeping"], a: 0, e: "Past continuous for actions in progress at a specific time in the past." },
+        { q: "27 Soda ______________ water.", o: ["A isn't as healthy as", "B isn't healthy as", "C isn't as healthy"], a: 0, e: "Equality comparisons use 'as... as'." },
+        { q: "28 Please speak ______________ – I don’t understand you.", o: ["A more slower", "B more slow", "C more slowly"], a: 2, e: "Adverb comparative requires 'more slowly'." },
+        { q: "29 I’ve known my best friend ______________ three years.", o: ["A in", "B for", "C since"], a: 1, e: "Duration in present perfect uses 'for'." },
+        { q: "30 We ______________ here since 2012.", o: ["A have been living", "B are living", "C live"], a: 0, e: "Action starting in past and continuing uses present perfect continuous." },
+        { q: "31 You will be late ______________ now.", o: ["A if you leave", "B unless you don't leave", "C unless you leave"], a: 2, e: "'Unless' means 'if not'." },
+        { q: "32 The plane ______________ at 6:40 tomorrow.", o: ["A leaves", "B is leave", "C leaving"], a: 0, e: "Scheduled future events use present simple." },
+        { q: "33 ______________ to watch a lot of TV when you were younger?", o: ["A Are you used", "B Did you use", "C Did you"], a: 1, e: "Past habits question format is 'Did you use to'." },
+        { q: "34 If I was sick, I ______________ in bed.", o: ["A would stay", "B will stay", "C stayed"], a: 0, e: "Second conditional uses past simple + would." },
+        { q: "35 This new software ______________ many times.", o: ["A have being tested", "B has testing", "C has been tested"], a: 2, e: "Present perfect passive." },
+        { q: "36 We were tired after we ______________ all over the city.", o: ["A were walking", "B had walked", "C have walked"], a: 1, e: "Action before another past action uses past perfect." },
+        { q: "37 My friend told me that he ______________ an amazing vacation in Greece last year.", o: ["A has", "B has had", "C had had"], a: 2, e: "Reported speech shifts past simple to past perfect." },
+        { q: "38 The play was a success. ______________ loved it.", o: ["A Someone", "B Anyone", "C Everyone"], a: 2, e: "Refers to all people." },
+        { q: "39 I’m sure ______________ later, so I’m taking an umbrella.", o: ["A it will rain", "B it's raining", "C it rains"], a: 0, e: "Predictions based on belief use 'will'." },
+        { q: "40 My grandmother was Spanish, so I ______________ the language when I was younger.", o: ["A didn't use to hear", "B used to hear", "C used to heard"], a: 1, e: "Past habit uses 'used to + base verb'." },
+        { q: "41 It’s late – I ______________ go to sleep.", o: ["A had better", "B better had", "C have better"], a: 0, e: "Strong advice uses 'had better'." },
+        { q: "42 I wish Laura ______________ the phone.", o: ["A did answer", "B would answer", "C will answer"], a: 1, e: "Wishes about other's behavior use 'would'." },
+        { q: "43 I would have been hungry if I ______________ a big lunch.", o: ["A ate", "B hadn't eaten", "C had eaten"], a: 1, e: "Third conditional uses past perfect in the 'if' clause." },
+        { q: "44 Stephen Hawking, ______________ in Cambridge, was a famous scientist.", o: ["A where lived", "B who lived", "C that lived"], a: 1, e: "Non-defining relative clauses for people use 'who'." },
+        { q: "45 I want to have ______________ the next time I go to the dentist.", o: ["A cleaned my teeth", "B my teeth clean", "C my teeth cleaned"], a: 2, e: "Causative structure: have + object + past participle." },
+        { q: "46 My father ______________ my room.", o: ["A made clean me", "B made me to clean", "C made me clean"], a: 2, e: "'Make' is followed by object + bare infinitive." },
+        { q: "47 John asked ______________ to go to the movies.", o: ["A me if I wanted", "B me I wanted", "C if me I wanted"], a: 0, e: "Reported yes/no questions use 'if'." },
+        { q: "48 When I looked at the clock, I saw that we ______________ for hours.", o: ["A had being talking", "B had talked", "C had been talking"], a: 2, e: "Past perfect continuous for duration up to a past point." },
+        { q: "49 I managed ______________ all my exams.", o: ["A passing", "B pass to", "C to pass"], a: 2, e: "'Manage' is followed by the infinitive 'to pass'." },
+        { q: "50 I regret ______________ with my brother.", o: ["A fight", "B to fight", "C fighting"], a: 2, e: "'Regret' + gerund means you regret a past action." },
+        { q: "51 The ______________ are very friendly.", o: ["A people which live here", "B people that live here", "C people, who live here,"], a: 1, e: "Defining relative clauses use 'that' or 'who' without commas." },
+        { q: "52 I’m sorry, I have ______________ time at the moment, so I can’t meet you.", o: ["A a few", "B hardly any", "C not many"], a: 1, e: "Expressing almost zero uncountable quantity." },
+        { q: "53 I ______________ like chocolate when I was younger.", o: ["A wouldn't", "B would", "C used to"], a: 2, e: "Past states use 'used to', not 'would'." },
+        { q: "54 I ______________ finding someone to fix my computer.", o: ["A was able to", "B managed", "C succeeded in"], a: 2, e: "'Succeed in' is followed by the gerund." }
+    ];
+
+    const act2Options = [
+        "A Why don't we try them?", "B I'm Martina.", "C I'd advise against that one.", 
+        "D I'm always doing that.", "E What are you trying to say?", "F Do you have any nice suits?", 
+        "G That would be great.", "H I'm sorry, I can't.", "I Can you give me a hand?", 
+        "J To be honest, I don't really like them.", "K Don't worry about it.", "L This is pointless."
+    ];
+    const act2Answers = [1, 5, 0, 4, 6, 8, 2, 10, 9, 11];
+
+    const act3Questions = [
+        "1 How old is Kaali?", "2 What does she like doing?", "3 When did she start traveling?", 
+        "4 Why did she go to London?", "5 What was her father’s job?", "6 How many countries has Kaali visited?", 
+        "7 Who has visited Japan?", "8 What would Kaali find difficult about Japan?", 
+        "9 What does she think is most important when you travel?", "10 What is the reason that Kaali is writing her blog?"
+    ];
+    const act3Keywords = [
+        ["18", "eighteen"], ["travel"], ["two", "2"], ["grandparent", "family"], ["journalist"], 
+        ["14", "fourteen"], ["father", "dad"], ["language", "communication", "phrase"], 
+        ["people", "local"], ["broaden", "understand", "world", "show"]
+    ];
+
+    const act4Sentences = [
+        "There isn’t any milk in the kitchen.",
+        "You don’t have to go unless you want to.",
+        "If I hadn’t run more quickly, I would have missed the bus.",
+        "My friend said he’d already seen the movie which we wanted to see."
+    ];
+
+    const act5AQuestions = [
+        "1 He was born in:", "2 He worked in a ______________ when he was 16:", 
+        "3 He was chosen because he was a good pilot, fit, and:", 
+        "4 He enjoyed playing ______________ and basketball:", "5 He traveled into space in:"
+    ];
+    const act5AAnswers = ["1934", "factory", "short", "ice hockey", "1961"];
+
+    const act5BQuestions = [
+        "1 What is the boy asking the girl about?", "2 When is their next class with Mr. James?", 
+        "3 Before which day does the boy need to complete his work?", 
+        "4 Why is the boy sometimes late with his homework?", "5 What does the girl want to start doing?"
+    ];
+    const act5BAnswers = [["math"], ["monday"], ["friday"], ["doesn't like", "dislike", "hate"], ["geography"]];
+
+    // --- State ---
+    let currentSection = 1;
+    const totalSections = 5;
+    let scores = { act1: 0, act2: 0, act3: 0, act4: 0, act5: 0 };
+    let checked = { act1: false, act2: false, act3: false, act4: false, act5: false };
+
+    // --- Initialization ---
+    window.onload = () => {
+        renderAct1();
+        renderAct2();
+        renderAct3();
+        renderAct4();
+        renderAct5();
+        updateProgressBar();
+    };
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    function navigate(step) {
+        document.getElementById(`act${currentSection}`).classList.remove('active');
+        currentSection += step;
+        document.getElementById(`act${currentSection}`).classList.add('active');
+        updateProgressBar();
+        window.scrollTo(0, 0);
+    }
+
+    function updateProgressBar() {
+        const percent = (currentSection / totalSections) * 100;
+        document.getElementById('progressBar').style.width = percent + '%';
+    }
+    
+    // JS fallback to manage active class on radio buttons
+    function updateAct1Highlight(index) {
+        document.querySelectorAll(`input[name="act1_${index}"]`).forEach(radio => {
+            if(radio.checked) {
+                radio.parentElement.classList.add('selected-label');
+            } else {
+                radio.parentElement.classList.remove('selected-label');
+            }
+        });
+    }
+
+    // --- Rendering Functions ---
+    function renderAct1() {
+        const container = document.getElementById('act1-questions');
+        let html = '';
+        act1Data.forEach((item, index) => {
+            html += `<div class="question" id="q1_${index}">
+                <p><strong>${item.q}</strong></p>
+                <div class="options">
+                    ${item.o.map((opt, i) => `
+                        <label>
+                            <input type="radio" name="act1_${index}" value="${i}" onchange="updateAct1Highlight(${index})"> ${opt}
+                        </label>
+                    `).join('')}
+                </div>
+                <div class="feedback" id="fb1_${index}"></div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderAct2() {
+        const container = document.getElementById('act2-questions');
+        const scriptLines = [
+            "Customer: Hello, do you work here?<br><br>Assistant: Yes. ¹ [gap]. Can I help you?",
+            "Customer: Yes. I have a job interview next week, and I need something to wear. ² [gap].",
+            "Assistant: Yes, of course. There are some very nice suits over there. ³ [gap].",
+            "Customer: OK, I like these ones here. <br>Assistant: But perhaps they’re not right for you. <br>Customer: ⁴ [gap].",
+            "Assistant: Well, these are the most expensive suits we have. Over there, we have a cheaper selection. Would you like me to show you?<br>Customer: OK. ⁵ [gap].",
+            "Assistant: These jackets are only $50, and they’re very nice, I think.<br>Customer: ⁶ [gap]. I’d like to try on that jacket there. Can you pass it to me?",
+            "Assistant: Of course. Here you are. Hmm. It’s a little small. ⁷ [gap]. I’m sorry about that.",
+            "Customer: ⁸ [gap]. Do you have any bigger ones?",
+            "Assistant: Yes, we have these red or brown jackets here.<br>Customer: ⁹ [gap]. The color isn’t very nice.",
+            "Assistant: Or, we have this white jacket, here.<br>Customer: No, no. ¹⁰ [gap]. Sorry, but I think I’ll try another store. Thank you very much."
+        ];
+
+        let optsHtml = `<option value="">-- Select Phrase --</option>` + act2Options.map((opt, i) => `<option value="${i}">${opt}</option>`).join('');
+        
+        let html = '';
+        scriptLines.forEach((line, index) => {
+            let replaced = line.replace('[gap]', `<select id="act2_${index}" onchange="this.classList.toggle('has-value', this.value !== '')">${optsHtml}</select>`);
+            html += `<div class="question" id="q2_${index}"><p>${replaced}</p><div class="feedback" id="fb2_${index}"></div></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderAct3() {
+        const container = document.getElementById('act3-questions');
+        let html = '';
+        act3Questions.forEach((q, index) => {
+            html += `<div class="question" id="q3_${index}">
+                <p><strong>${q}</strong></p>
+                <input type="text" id="act3_${index}" style="width: 100%;" placeholder="Type your answer...">
+                <div class="feedback" id="fb3_${index}"></div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderAct4() {
+        const container = document.getElementById('act4-questions');
+        let html = '';
+        act4Sentences.forEach((_, index) => {
+            html += `<div class="question" id="q4_${index}">
+                <p><strong>Sentence ${index + 1}</strong> 
+                <button onclick="playDictation(${index})" style="padding: 5px 10px; font-size: 12px; margin-left: 10px;">&#9658; Play</button></p>
+                <input type="text" id="act4_${index}" style="width: 100%;" placeholder="Type what you hear...">
+                <div class="feedback" id="fb4_${index}"></div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderAct5() {
+        const conA = document.getElementById('act5a-questions');
+        let htmlA = '';
+        act5AQuestions.forEach((q, index) => {
+            htmlA += `<div class="question" id="q5a_${index}"><p><strong>${q}</strong></p><input type="text" id="act5a_${index}"><div class="feedback" id="fb5a_${index}"></div></div>`;
+        });
+        conA.innerHTML = htmlA;
+
+        const conB = document.getElementById('act5b-questions');
+        let htmlB = '';
+        act5BQuestions.forEach((q, index) => {
+            htmlB += `<div class="question" id="q5b_${index}"><p><strong>${q}</strong></p><input type="text" id="act5b_${index}" style="width: 100%;"><div class="feedback" id="fb5b_${index}"></div></div>`;
+        });
+        conB.innerHTML = htmlB;
+    }
+
+    // --- Audio Logic ---
+    function playDictation(index) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(act4Sentences[index]);
+            utterance.rate = 0.85; // Slow and clear
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Sorry, your browser doesn't support text-to-speech.");
+        }
+    }
+
+    // --- Checking Logic ---
+    function disableInputs(selector) {
+        document.querySelectorAll(selector).forEach(el => el.disabled = true);
+    }
+
+    function checkActivity1() {
+        if (checked.act1) return;
+        let score = 0;
+        act1Data.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="act1_${index}"]:checked`);
+            const qDiv = document.getElementById(`q1_${index}`);
+            const fb = document.getElementById(`fb1_${index}`);
+            
+            if (selected) {
+                if (parseInt(selected.value) === item.a) {
+                    score++;
+                    qDiv.classList.add('correct');
+                    fb.style.color = 'var(--correct-color)';
+                    fb.innerText = "Correct!";
+                } else {
+                    qDiv.classList.add('incorrect');
+                    fb.style.color = 'var(--incorrect-color)';
+                    fb.innerText = `Incorrect. ${item.e}`;
+                }
+            } else {
+                qDiv.classList.add('incorrect');
+                fb.style.color = 'var(--incorrect-color)';
+                fb.innerText = `Missed. ${item.e}`;
+            }
+            fb.style.display = 'block';
+        });
+        disableInputs('#act1 input');
+        scores.act1 = score;
+        checked.act1 = true;
+    }
+
+    function checkActivity2() {
+        if (checked.act2) return;
+        let score = 0;
+        act2Answers.forEach((ans, index) => {
+            const sel = document.getElementById(`act2_${index}`);
+            const qDiv = document.getElementById(`q2_${index}`);
+            const fb = document.getElementById(`fb2_${index}`);
+            
+            if (sel.value !== "" && parseInt(sel.value) === ans) {
+                score++;
+                qDiv.classList.add('correct');
+                fb.innerText = "Correct!";
+                fb.style.color = 'var(--correct-color)';
+            } else {
+                qDiv.classList.add('incorrect');
+                fb.innerText = `Incorrect. Correct answer was: ${act2Options[ans]}`;
+                fb.style.color = 'var(--incorrect-color)';
+            }
+            fb.style.display = 'block';
+        });
+        disableInputs('#act2 select');
+        scores.act2 = score;
+        checked.act2 = true;
+    }
+
+    function checkActivity3() {
+        if (checked.act3) return;
+        let score = 0;
+        act3Keywords.forEach((keys, index) => {
+            const val = document.getElementById(`act3_${index}`).value.toLowerCase();
+            const qDiv = document.getElementById(`q3_${index}`);
+            const fb = document.getElementById(`fb3_${index}`);
+            
+            let isCorrect = keys.some(k => val.includes(k));
+            if (isCorrect) {
+                score++;
+                qDiv.classList.add('correct');
+                fb.innerText = "Correct!";
+                fb.style.color = 'var(--correct-color)';
+            } else {
+                qDiv.classList.add('incorrect');
+                fb.innerText = "Incorrect. Check your reading comprehension.";
+                fb.style.color = 'var(--incorrect-color)';
+            }
+            fb.style.display = 'block';
+        });
+        disableInputs('#act3 input');
+        scores.act3 = score;
+        checked.act3 = true;
+    }
+
+    function checkActivity4() {
+        if (checked.act4) return;
+        let score = 0;
+        act4Sentences.forEach((sent, index) => {
+            const val = document.getElementById(`act4_${index}`).value.toLowerCase().trim();
+            const target = sent.toLowerCase().replace(/[.,'’]/g, '');
+            const qDiv = document.getElementById(`q4_${index}`);
+            const fb = document.getElementById(`fb4_${index}`);
+            
+            // Simple logic: if length is similar and contains key chunks
+            let correctWords = target.split(' ');
+            let userWords = val.replace(/[.,'’]/g, '').split(' ');
+            let matches = userWords.filter(w => correctWords.includes(w)).length;
+            
+            if (matches >= correctWords.length * 0.8) {
+                score += 2;
+                qDiv.classList.add('correct');
+                fb.innerText = "Correct! (2 pts)";
+                fb.style.color = 'var(--correct-color)';
+            } else if (matches >= correctWords.length * 0.4) {
+                score += 1;
+                qDiv.classList.add('incorrect'); // style as partial
+                fb.innerText = `Partial match (1 pt). Target: ${sent}`;
+                fb.style.color = '#ff9900';
+            } else {
+                qDiv.classList.add('incorrect');
+                fb.innerText = `Incorrect (0 pts). Target: ${sent}`;
+                fb.style.color = 'var(--incorrect-color)';
+            }
+            fb.style.display = 'block';
+        });
+        disableInputs('#act4 input');
+        scores.act4 = score;
+        checked.act4 = true;
+    }
+
+    function checkActivity5() {
+        if (checked.act5) return;
+        let score = 0;
+        
+        // Part A
+        act5AAnswers.forEach((ans, index) => {
+            const val = document.getElementById(`act5a_${index}`).value.toLowerCase();
+            const qDiv = document.getElementById(`q5a_${index}`);
+            if (val.includes(ans)) {
+                score++;
+                qDiv.classList.add('correct');
+            } else {
+                qDiv.classList.add('incorrect');
+                document.getElementById(`fb5a_${index}`).innerText = `Correct: ${ans}`;
+                document.getElementById(`fb5a_${index}`).style.display = 'block';
+            }
+        });
+
+        // Part B
+        act5BAnswers.forEach((keys, index) => {
+            const val = document.getElementById(`act5b_${index}`).value.toLowerCase();
+            const qDiv = document.getElementById(`q5b_${index}`);
+            let isCorrect = keys.some(k => val.includes(k));
+            if (isCorrect) {
+                score++;
+                qDiv.classList.add('correct');
+            } else {
+                qDiv.classList.add('incorrect');
+                document.getElementById(`fb5b_${index}`).innerText = `Hint: Related to '${keys[0]}'`;
+                document.getElementById(`fb5b_${index}`).style.display = 'block';
+            }
+        });
+
+        disableInputs('#act5 input');
+        scores.act5 = score;
+        checked.act5 = true;
+    }
+
+    // --- Final Submission ---
+    function submitTest() {
+        // Auto check un-checked sections
+        if(!checked.act1) checkActivity1();
+        if(!checked.act2) checkActivity2();
+        if(!checked.act3) checkActivity3();
+        if(!checked.act4) checkActivity4();
+        if(!checked.act5) checkActivity5();
+
+        const totalPoints = scores.act1 + scores.act2 + scores.act3 + scores.act4 + scores.act5;
+        const maxPoints = 54 + 10 + 10 + 8 + 10; // 92 points total
+
+        // CEFR Calculation mapping
+        let cefr = "A1-";
+        if (totalPoints >= 88) cefr = "C1+";
+        else if (totalPoints >= 79) cefr = "C1";
+        else if (totalPoints >= 66) cefr = "B2";
+        else if (totalPoints >= 51) cefr = "B1";
+        else if (totalPoints >= 36) cefr = "A2";
+        else if (totalPoints >= 21) cefr = "A1+";
+
+        const name = document.getElementById('userName').value || "Student";
+        const date = document.getElementById('testDate').value || "No date selected";
+
+        document.querySelectorAll('.activity-section').forEach(el => el.classList.remove('active'));
+        document.getElementById('results').style.display = 'block';
+        window.scrollTo(0, 0);
+
+        document.getElementById('studentDetails').innerText = `Name: ${name} | Date: ${date}`;
+        document.getElementById('overallScore').innerText = `${totalPoints} / ${maxPoints}`;
+        document.getElementById('cefrLevel').innerText = `Estimated CEFR Level: ${cefr}`;
+
+        renderChart();
+        generateRecommendations(scores);
+    }
+
+    function renderChart() {
+        const ctx = document.getElementById('resultsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Grammar/Vocab (54)', 'Functional Lang (10)', 'Reading (10)', 'Dictation (8)', 'Listening (10)'],
+                datasets: [{
+                    label: 'Points Scored',
+                    data: [scores.act1, scores.act2, scores.act3, scores.act4, scores.act5],
+                    backgroundColor: '#00d2ff',
+                    borderColor: '#0088aa',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true, max: 54 }
+                }
+            }
+        });
+    }
+
+    function generateRecommendations(scores) {
+        const list = document.getElementById('recommendationsList');
+        const recs = [];
+
+        if (scores.act1 < 30) {
+            recs.push("Review basic verb tenses (Present Simple, Past Simple).");
+            recs.push("Practice subject-verb agreement and singular/plural rules.");
+            recs.push("Study comparative and superlative adjectives.");
+        } else {
+            recs.push("Great grasp of grammar. Focus on advanced conditional structures.");
+            recs.push("Expand vocabulary with phrasal verbs and idioms.");
+        }
+
+        if (scores.act2 < 6) {
+            recs.push("Practice functional language in real-world scenarios (shopping, traveling).");
+            recs.push("Watch English TV series with subtitles to pick up natural conversation flow.");
+        } else {
+            recs.push("Good conversational instincts. Try shadowing native speakers.");
+        }
+
+        if (scores.act3 < 6) {
+            recs.push("Read short news articles daily to improve scanning for information.");
+            recs.push("Highlight keywords in texts to quickly find specific answers.");
+        } else {
+            recs.push("Solid reading comprehension. Transition to reading longer academic essays.");
+        }
+
+        if (scores.act4 < 5) {
+            recs.push("Practice spelling common English words regularly.");
+            recs.push("Do more dictation exercises focusing on contractions (don't, haven't).");
+        } else {
+            recs.push("Excellent ear for spelling and syntax during dictation.");
+        }
+
+        if (scores.act5 < 6) {
+            recs.push("Listen to English podcasts at a slower speed to catch details.");
+            recs.push("Focus on identifying dates, numbers, and key nouns in audio clips.");
+        } else {
+            recs.push("Strong listening skills! Challenge yourself with diverse English accents.");
+        }
+
+        // Fill out to ensure 10 recommendations
+        while(recs.length < 10) {
+            recs.push("Dedicate 15 minutes a day to practicing on an English learning app.");
+        }
+
+        list.innerHTML = recs.slice(0,10).map(r => `<li>${r}</li>`).join('');
+    }
+
+</script>
+
+</body>
+</html>
